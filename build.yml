@@ -1,0 +1,41 @@
+name: Build mod
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compile
+        run: |
+          project() {   # $1 folder, $2 dll name, $3 source file, $4 extra reference
+            mkdir -p $1 && cp $3 $1/
+            cat > $1/$2.csproj <<EOF
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <TargetFramework>netstandard2.1</TargetFramework>
+              <AssemblyName>$2</AssemblyName>
+              <LangVersion>9.0</LangVersion>
+            </PropertyGroup>
+            <ItemGroup>
+              <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" PrivateAssets="all" />
+              $4
+            </ItemGroup>
+          </Project>
+          EOF
+          }
+          project stub ThunderRoad GameStub.cs ""
+          project mod RewindDeath RewindDeath.cs '<ProjectReference Include="../stub/ThunderRoad.csproj" Private="false" />'
+          dotnet build mod/RewindDeath.csproj -c Release -o out
+      - name: Package
+        run: |
+          mkdir -p dist/RewindDeath
+          cp out/RewindDeath.dll manifest.json dist/RewindDeath/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RewindDeath-mod
+          path: dist

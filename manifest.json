@@ -1,0 +1,7 @@
+{
+  "Name": "Rewind On Death",
+  "Description": "Snapshots every 60 seconds. A killing hit rewinds you to the last one.",
+  "Author": "You",
+  "ModVersion": "0.1",
+  "GameVersion": "1.0.0.0"
+}
